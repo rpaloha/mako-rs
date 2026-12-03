@@ -28,6 +28,36 @@ second terminal, send a test notification:
 notify-send 'Timer' 'Time is up.'
 ```
 
+## Start automatically with systemd
+
+`mako-rs` is the notification daemon. You do not need to install Mako.
+Disable any other notification daemon first, including any older unit that
+already launches `mako-rs` under the name `mako.service`. Stop any copy
+you started manually.
+
+After building, install the executable and user unit:
+
+```sh
+install -Dm755 target/release/mako-rs ~/.local/bin/mako-rs
+install -Dm644 contrib/mako-rs.service ~/.config/systemd/user/mako-rs.service
+systemctl --user daemon-reload
+systemctl --user enable --now mako-rs.service
+```
+
+This assumes that your compositor session sets `WAYLAND_DISPLAY` in the
+systemd user environment and starts `graphical-session.target`.
+
+After a reinstall or disk recovery, clone this repository, build it again,
+and repeat the installation commands. The service restarts the daemon after
+a crash. To diagnose a failed start:
+
+```sh
+systemctl --user status mako-rs.service
+journalctl --user -u mako-rs.service -b
+```
+
+To test delivery, run `notify-send 'Timer' 'Time is up.'`.
+
 ## Theme
 
 The daemon reads three CSS-style colors from
